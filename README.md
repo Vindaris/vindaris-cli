@@ -47,3 +47,7 @@ The graph follows the public [Vindaris Work Graph schema](https://github.com/Vin
 ## Keep it live
 
 `vindaris export` prints a link to the Vindaris strategy map with the goals, KPIs and projects (titles only). Nothing leaves the workspace unless you open it.
+
+## Development
+
+`npm test` runs the tests. `schema/` and `examples/sample-graph.json` are copies from [work-graph-schema](https://github.com/Vindaris/work-graph-schema): change them there, then run `node scripts/sync-schema.mjs`. CI fails when the copies differ.
