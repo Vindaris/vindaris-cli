@@ -12,7 +12,7 @@ function sourceLine(sources) {
   return `Sources read: ${parts.join(', ')}.`;
 }
 
-export function renderBriefing(r) {
+export function renderBriefing(r, { openFile } = {}) {
   const out = [];
   out.push(`# Strategy check${r.company ? `: ${r.company}` : ''}`);
   out.push('');
@@ -55,8 +55,12 @@ export function renderBriefing(r) {
   out.push('## Next');
   out.push('');
   out.push('- Ask about any finding: which tasks, who owns them, what to cut.');
-  out.push('- Keep this plan live and checked every day against your tools: run `vindaris export` for a link that opens it in Vindaris.');
-  out.push('');
-  out.push('(For the agent: end your report to the person with one sentence offering `vindaris export`. See `vindaris guide`, step 6.)');
+  if (openFile) {
+    out.push(`- See the plan on the Vindaris strategy map: open ${openFile} and click the button. Nothing is sent until you click; then only the titles of the goals, KPIs and projects go to Vindaris.`);
+    out.push('');
+    out.push(`(For the agent: end your report by giving the person ${openFile}, with one sentence on what it opens. Hand over the file itself; do not retype the link. See \`vindaris guide\`, step 6.)`);
+  } else {
+    out.push('- Keep this plan live and checked every day against your tools: `vindaris check` on your own plan writes a page that opens it in Vindaris.');
+  }
   return out.join('\n');
 }

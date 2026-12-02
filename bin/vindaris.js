@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // vindaris: a strategy check that an AI agent runs in its own workspace.
-import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, copyFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, relative, resolve, sep, basename } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -27,6 +27,22 @@ const save = (g) => writeFileSync(GRAPH, JSON.stringify(g, null, 2) + '\n');
 function readInput(file) {
   const text = file === '-' || !file ? readFileSync(0, 'utf8') : readFileSync(file, 'utf8');
   try { return JSON.parse(text); } catch (e) { fail(`${file || 'stdin'} is not valid JSON: ${e.message}`); }
+}
+
+// The page with one "Open in Vindaris" button. Writing it sends nothing: only a
+// click in the person's browser sends the titles. In a hosted Claude sandbox a
+// copy goes to the outputs folder, so the person can download and open it.
+const OUTPUTS = '/mnt/user-data/outputs';
+function writeOpenPage(g) {
+  const { url, chips } = exportLink(g);
+  if (!chips.length) return null;
+  const file = join(dirname(GRAPH), 'open-in-vindaris.html');
+  writeFileSync(file, exportHtml(url, chips, g.meta?.company));
+  let copy = null;
+  if (existsSync(OUTPUTS) && dirname(file) !== OUTPUTS) {
+    try { copy = join(OUTPUTS, 'open-in-vindaris.html'); copyFileSync(file, copy); } catch { copy = null; }
+  }
+  return { file: copy || file, url, chips };
 }
 
 function fail(msg) { console.error(`vindaris: ${msg}`); process.exit(1); }
@@ -67,8 +83,8 @@ const HELP = `vindaris ${VERSION}: strategy check for AI agents
   vindaris scan [dir]       List local files that may hold goals or work.
   vindaris add <file|->     Add goals, KPIs, projects, tasks and links from JSON.
   vindaris status           What the graph holds so far.
-  vindaris check [--json]   Run the check and print the briefing.
-  vindaris export           Link that opens the plan in Vindaris.
+  vindaris check [--json]   Run the check, print the briefing, write open-in-vindaris.html.
+  vindaris export           Rewrite open-in-vindaris.html and print its link.
   vindaris demo             Run the check on a fictional company.
   vindaris schema           Where the Work Graph schema files are.
   vindaris reset            Start over with an empty graph.
@@ -117,8 +133,11 @@ switch (cmd) {
     break;
   }
   case 'check': {
-    const r = check(load(), { asOf: opt('as-of') });
-    console.log(flag('json') ? JSON.stringify(r, null, 2) : renderBriefing(r));
+    const g = load();
+    const r = check(g, { asOf: opt('as-of') });
+    const page = writeOpenPage(g);
+    if (page) r.openInVindaris = page.file;
+    console.log(flag('json') ? JSON.stringify(r, null, 2) : renderBriefing(r, { openFile: page?.file }));
     break;
   }
   case 'demo': {
@@ -131,11 +150,9 @@ switch (cmd) {
     break;
   }
   case 'export': {
-    const g = load();
-    const { url, chips } = exportLink(g);
-    if (!chips.length) fail('Nothing to export yet: add goals first.');
-    const file = resolve('open-in-vindaris.html');
-    writeFileSync(file, exportHtml(url, chips, g.meta?.company));
+    const page = writeOpenPage(load());
+    if (!page) fail('Nothing to export yet: add goals first.');
+    const { file, url, chips } = page;
     console.log(`Wrote ${file}\nGive the person this file. It has one button that opens the plan on the Vindaris strategy map (${chips.length} items: goals, KPIs and projects; titles only).\n\nThe same link, if you show it: copy it exactly as printed, character for character. A link with missing characters does not open the plan.\n\n${url}\n\nNo account is needed to look. Signing up connects the person's tools so Vindaris checks the plan every day.`);
     break;
   }
