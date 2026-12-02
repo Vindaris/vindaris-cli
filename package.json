@@ -1,6 +1,6 @@
 {
   "name": "vindaris",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Strategy check for AI agents. Your agent links the work in your tools to your goals, and vindaris flags execution risk. Runs locally, no account.",
   "type": "module",
   "bin": { "vindaris": "bin/vindaris.js" },

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // vindaris: a strategy check that an AI agent runs in its own workspace.
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
-import { join, dirname, relative, resolve } from 'node:path';
+import { join, dirname, relative, resolve, sep, basename } from 'node:path';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { emptyGraph, normalizeInput, mergeBatch } from '../src/model.js';
 import { check } from '../src/check.js';
@@ -39,15 +40,22 @@ function add(graph, input, label) {
   return all.length;
 }
 
-function scan(dir, depth = 0, out = []) {
+// Temp folders hold caches and other programs' files, never the person's documents.
+const TEMP_ROOTS = [...new Set([tmpdir(), process.env.TMPDIR, '/tmp', '/private/tmp', '/var/folders', '/private/var/folders', '/var/tmp']
+  .filter(Boolean).map((p) => resolve(p)))];
+const isTemp = (p) => { const r = resolve(p); return TEMP_ROOTS.some((t) => r === t || r.startsWith(t + sep)); };
+const SKIP_DIRS = new Set(['node_modules', 'Library', 'dist', 'build', 'vendor', 'coverage', '__pycache__', 'venv']);
+
+function scan(dir, depth = 0, out = [], inTemp = isTemp(dir)) {
   if (depth > 3 || out.length >= 200) return out;
   let entries = [];
   try { entries = readdirSync(dir); } catch { return out; }
   for (const name of entries) {
-    if (name.startsWith('.') || name === 'node_modules') continue;
+    if (name.startsWith('.') || SKIP_DIRS.has(name)) continue;
     const p = join(dir, name);
+    if (!inTemp && isTemp(p)) continue;
     let st; try { st = statSync(p); } catch { continue; }
-    if (st.isDirectory()) scan(p, depth + 1, out);
+    if (st.isDirectory()) scan(p, depth + 1, out, inTemp);
     else if (/\.(md|markdown|txt|csv|tsv|xlsx|json)$/i.test(name) && name !== 'vindaris-graph.json' && name !== 'package.json' && name !== 'package-lock.json') out.push({ path: p, size: st.size });
   }
   return out;
@@ -71,18 +79,25 @@ switch (cmd) {
   case 'guide':
   case 'init': {
     console.log(readFileSync(join(ROOT, 'src', 'guide.md'), 'utf8'));
-    if (!existsSync(GRAPH)) { save(emptyGraph()); console.log(`(Created an empty ${relative(process.cwd(), GRAPH)}.)`); }
+    if (isTemp(process.cwd()) && !process.env.VINDARIS_GRAPH) {
+      console.log(`Note: this is a temp folder (${process.cwd()}). cd to the person's project or documents folder before you go on (see "Before you start").`);
+    } else if (!existsSync(GRAPH)) { save(emptyGraph()); console.log(`(Created an empty ${relative(process.cwd(), GRAPH)}.)`); }
     break;
   }
   case 'scan': {
     const dir = resolve(args[0] || '.');
     const extra = ['/mnt/user-data/uploads', '/mnt/data', '/mnt/project'].filter((p) => p !== dir && existsSync(p));
-    const files = [dir, ...extra].flatMap((d) => scan(d));
+    const dirs = [...(isTemp(dir) && !args[0] ? [] : [dir]), ...extra];
+    if (isTemp(dir) && !args[0]) {
+      console.log(`${dir} is a temp folder, so it was not scanned. Run vindaris from the person's project or documents folder, or name it: vindaris scan <folder>`);
+    }
+    const files = dirs.flatMap((d) => scan(d));
     if (!files.length) { console.log('No .md, .txt, .csv, .xlsx or .json files found here or in the usual upload folders.'); break; }
-    const hint = /okr|goal|objective|strateg|plan|priorit|roadmap|kpi|target|q[1-4]|20\d\d/i;
-    files.sort((a, b) => Number(hint.test(b.path)) - Number(hint.test(a.path)));
+    const hint = /okr|goal|objective|strateg|plan|priorit|roadmap|kpi|key.?result|target/i;
+    const likely = (f) => hint.test(basename(f.path));
+    files.sort((a, b) => Number(likely(b)) - Number(likely(a)));
     console.log(`Found ${files.length} file${files.length === 1 ? '' : 's'} (likely goal documents first):`);
-    for (const f of files.slice(0, 60)) console.log(`${hint.test(f.path) ? '* ' : '  '}${f.path} (${Math.ceil(f.size / 1024)} KB)`);
+    for (const f of files.slice(0, 60)) console.log(`${likely(f) ? '* ' : '  '}${f.path} (${Math.ceil(f.size / 1024)} KB)`);
     break;
   }
   case 'add': {
