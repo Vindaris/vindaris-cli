@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Vindaris/work-graph-schema/main/schema/nodes.schema.json",
+  "title": "Vindaris Work Graph: object types",
+  "description": "The objects (nodes) of the Vindaris Work Graph. Plan items (Strategy, Goal, KPI, Project, Task) carry an observed state that Vindaris derives from work activity. Person, Team and Meeting give that activity its context.",
+  "oneOf": [
+    { "$ref": "#/$defs/Strategy" },
+    { "$ref": "#/$defs/Goal" },
+    { "$ref": "#/$defs/Kpi" },
+    { "$ref": "#/$defs/Project" },
+    { "$ref": "#/$defs/Task" },
+    { "$ref": "#/$defs/Person" },
+    { "$ref": "#/$defs/Team" },
+    { "$ref": "#/$defs/Meeting" }
+  ],
+  "$defs": {
+    "ObjectType": {
+      "description": "Every object type an alert or a signal can point at.",
+      "enum": ["STRATEGY", "GOAL", "KPI", "PROJECT", "TASK", "PERSON", "TEAM", "MEETING"]
+    },
+    "ObservedState": {
+      "description": "The state Vindaris derives for a plan item from work activity. It is separate from humanStatus, the status a person sets by hand.",
+      "enum": ["ON_TRACK", "AT_RISK", "BEHIND", "BLOCKED", "NO_DATA"]
+    },
+    "PlanItemBase": {
+      "type": "object",
+      "required": ["id", "type", "title"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "ownerId": { "type": ["string", "null"], "description": "id of the Person who owns the item." },
+        "observedState": { "$ref": "#/$defs/ObservedState" },
+        "humanStatus": { "type": ["string", "null"], "description": "Status a person set by hand, if any." },
+        "humanStatusAt": { "type": ["string", "null"], "format": "date-time" },
+        "ignored": { "type": "boolean", "description": "True when the organization excluded the item from analysis. It still counts in its parent." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Strategy": {
+      "allOf": [{ "$ref": "#/$defs/PlanItemBase" }],
+      "description": "The top of the plan: vision, mission, narrative and pillars.",
+      "properties": {
+        "type": { "const": "STRATEGY" },
+        "text": { "type": "string", "description": "The strategy's wording. Vindaris matches work activity against it." }
+      }
+    },
+    "Goal": {
+      "allOf": [{ "$ref": "#/$defs/PlanItemBase" }],
+      "description": "An outcome the organization wants to reach.",
+      "properties": {
+        "type": { "const": "GOAL" },
+        "progress": { "type": ["number", "null"], "minimum": 0, "maximum": 100, "description": "Progress in percent, rolled up from the KPIs and projects connected to the goal." },
+        "startDate": { "type": ["string", "null"], "format": "date-time" },
+        "dueDate": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "Kpi": {
+      "allOf": [{ "$ref": "#/$defs/PlanItemBase" }],
+      "description": "A measured value with a start, a target and a due date. Vindaris compares its current value with the pace the target needs.",
+      "properties": {
+        "type": { "const": "KPI" },
+        "startValue": { "type": "number" },
+        "currentValue": { "type": "number" },
+        "targetValue": { "type": "number" },
+        "startDate": { "type": ["string", "null"], "format": "date-time" },
+        "dueDate": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "Project": {
+      "allOf": [{ "$ref": "#/$defs/PlanItemBase" }],
+      "description": "A body of work that moves a goal or a KPI.",
+      "properties": {
+        "type": { "const": "PROJECT" },
+        "startDate": { "type": ["string", "null"], "format": "date-time" },
+        "endDate": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "Task": {
+      "type": "object",
+      "description": "A unit of work. Most tasks come from a connected tool such as Jira or Asana and keep a link back to it.",
+      "required": ["id", "type", "title", "status"],
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "const": "TASK" },
+        "title": { "type": "string" },
+        "status": { "type": "string" },
+        "priority": { "type": "string" },
+        "lifecycle": { "enum": ["DRAFT", "ACTIVE", "CANCELLED"] },
+        "assigneeId": { "type": ["string", "null"], "description": "id of the Person the task is assigned to." },
+        "observedState": { "$ref": "#/$defs/ObservedState" },
+        "startDate": { "type": ["string", "null"], "format": "date-time" },
+        "dueDate": { "type": ["string", "null"], "format": "date-time" },
+        "completedAt": { "type": ["string", "null"], "format": "date-time" },
+        "sourceUrl": { "type": ["string", "null"], "format": "uri", "description": "Link to the task in the tool it came from." },
+        "container": {
+          "type": ["object", "null"],
+          "description": "The board, list or project in the source tool that holds the task.",
+          "properties": {
+            "key": { "type": "string", "examples": ["JIRA:PLAT"] },
+            "name": { "type": "string", "examples": ["Platform"] }
+          }
+        },
+        "ignored": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Person": {
+      "type": "object",
+      "required": ["id", "type", "name"],
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "const": "PERSON" },
+        "name": { "type": "string" }
+      }
+    },
+    "Team": {
+      "type": "object",
+      "required": ["id", "type", "name"],
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "const": "TEAM" },
+        "name": { "type": "string" }
+      }
+    },
+    "Meeting": {
+      "type": "object",
+      "description": "A meeting with a transcript. Statements in the transcript become signals.",
+      "required": ["id", "type"],
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "const": "MEETING" },
+        "title": { "type": "string" },
+        "occurredAt": { "type": "string", "format": "date-time" },
+        "ownerId": { "type": ["string", "null"], "description": "id of the Person who owns the meeting." }
+      }
+    }
+  }
+}

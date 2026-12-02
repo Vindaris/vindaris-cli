@@ -1,0 +1,67 @@
+{
+  "_comment": "A small fictional company. All names, ids, weights and confidence values are invented for illustration.",
+  "nodes": [
+    { "id": "str_1", "type": "STRATEGY", "title": "Become the default supplier for mid-size clinics in DACH", "ownerId": "per_ana", "observedState": "AT_RISK", "text": "Win mid-size clinics in Germany, Austria and Switzerland with faster onboarding." },
+    { "id": "goal_1", "type": "GOAL", "title": "Cut clinic onboarding time", "ownerId": "per_ben", "observedState": "AT_RISK", "progress": 35, "dueDate": "2026-12-31T00:00:00Z" },
+    { "id": "kpi_1", "type": "KPI", "title": "Median onboarding time (days)", "ownerId": "per_ben", "observedState": "BEHIND", "startValue": 42, "currentValue": 36, "targetValue": 14, "startDate": "2026-07-01T00:00:00Z", "dueDate": "2026-12-31T00:00:00Z" },
+    { "id": "prj_1", "type": "PROJECT", "title": "Self-service data import", "ownerId": "per_cara", "observedState": "BLOCKED", "endDate": "2026-11-30T00:00:00Z" },
+    { "id": "prj_2", "type": "PROJECT", "title": "Single sign-on for clinic groups", "ownerId": "per_dev", "observedState": "ON_TRACK" },
+    { "id": "tsk_1", "type": "TASK", "title": "Map legacy patient fields", "status": "In Progress", "assigneeId": "per_eli", "observedState": "BLOCKED", "sourceUrl": "https://example.atlassian.net/browse/PLAT-212", "container": { "key": "JIRA:PLAT", "name": "Platform" } },
+    { "id": "tsk_2", "type": "TASK", "title": "Import validation report", "status": "To Do", "assigneeId": "per_eli", "observedState": "NO_DATA", "container": { "key": "JIRA:PLAT", "name": "Platform" } },
+    { "id": "per_ana", "type": "PERSON", "name": "Ana" },
+    { "id": "per_ben", "type": "PERSON", "name": "Ben" },
+    { "id": "per_cara", "type": "PERSON", "name": "Cara" },
+    { "id": "per_dev", "type": "PERSON", "name": "Dev" },
+    { "id": "per_eli", "type": "PERSON", "name": "Eli" },
+    { "id": "team_plat", "type": "TEAM", "name": "Platform" },
+    { "id": "mtg_1", "type": "MEETING", "title": "Platform weekly", "occurredAt": "2026-11-10T09:00:00Z", "ownerId": "per_cara" }
+  ],
+  "edges": [
+    { "type": "CONTRIBUTES_TO", "source": { "type": "GOAL", "id": "goal_1" }, "target": { "type": "STRATEGY", "id": "str_1" }, "origin": "HUMAN" },
+    { "type": "CONTRIBUTES_TO", "source": { "type": "KPI", "id": "kpi_1" }, "target": { "type": "GOAL", "id": "goal_1" }, "origin": "HUMAN" },
+    { "type": "CONTRIBUTES_TO", "source": { "type": "PROJECT", "id": "prj_1" }, "target": { "type": "KPI", "id": "kpi_1" }, "weight": 1, "origin": "HUMAN" },
+    { "type": "CONTRIBUTES_TO", "source": { "type": "TASK", "id": "tsk_1" }, "target": { "type": "PROJECT", "id": "prj_1" }, "origin": "AUTO", "confidence": 0.9 },
+    { "type": "CONTRIBUTES_TO", "source": { "type": "TASK", "id": "tsk_2" }, "target": { "type": "PROJECT", "id": "prj_1" }, "origin": "AUTO", "confidence": 0.7 },
+    { "type": "BLOCKED_BY", "source": { "type": "PROJECT", "id": "prj_1" }, "target": { "type": "PROJECT", "id": "prj_2" } },
+    { "type": "MEMBER_OF", "source": { "type": "PERSON", "id": "per_eli" }, "target": { "type": "TEAM", "id": "team_plat" } },
+    { "type": "LEADS", "source": { "type": "PERSON", "id": "per_cara" }, "target": { "type": "TEAM", "id": "team_plat" } },
+    { "type": "REPORTS_TO", "source": { "type": "PERSON", "id": "per_eli" }, "target": { "type": "PERSON", "id": "per_cara" } }
+  ],
+  "signals": [
+    { "id": "sig_1", "kind": "TASK_STATUS_CHANGED", "source": "JIRA", "occurredAt": "2026-10-27T14:12:00Z", "actorId": "per_eli", "hardness": "HARD", "confidence": 1, "links": [{ "type": "TASK", "id": "tsk_1" }] },
+    { "id": "sig_2", "kind": "STATEMENT_BLOCKED", "source": "SLACK", "occurredAt": "2026-11-03T08:40:00Z", "actorId": "per_eli", "hardness": "SOFT", "confidence": 0.6, "links": [{ "type": "TASK", "id": "tsk_1" }, { "type": "PROJECT", "id": "prj_1" }] },
+    { "id": "sig_3", "kind": "UNPLANNED_PRIORITY_RAISED", "source": "MEETING_TRANSCRIPT", "occurredAt": "2026-11-10T09:00:00Z", "actorId": "per_cara", "hardness": "SOFT", "confidence": 0.8, "links": [{ "type": "MEETING", "id": "mtg_1" }] }
+  ],
+  "alerts": [
+    {
+      "id": "alr_1",
+      "type": "WORK_BLOCKED",
+      "subject": { "type": "TASK", "id": "tsk_1" },
+      "status": "OPEN",
+      "title": "Map legacy patient fields",
+      "summary": "Blocked since 2026-11-03",
+      "reasons": [{ "label": "Blocked mentioned in a Slack thread", "signalIds": ["sig_2"] }],
+      "path": [
+        { "type": "PROJECT", "id": "prj_1", "title": "Self-service data import" },
+        { "type": "KPI", "id": "kpi_1", "title": "Median onboarding time (days)" },
+        { "type": "GOAL", "id": "goal_1", "title": "Cut clinic onboarding time" },
+        { "type": "STRATEGY", "id": "str_1", "title": "Become the default supplier for mid-size clinics in DACH" }
+      ],
+      "recipients": [{ "personId": "per_eli", "role": "ASSIGNEE" }, { "personId": "per_cara", "role": "PARENT_OWNER" }],
+      "openedAt": "2026-11-03T09:00:00Z",
+      "lastSignalAt": "2026-11-03T08:40:00Z"
+    },
+    {
+      "id": "alr_2",
+      "type": "UNPLANNED_PRIORITY",
+      "subject": { "type": "MEETING", "id": "mtg_1" },
+      "status": "OPEN",
+      "title": "Rebuild the reporting module for the Zurich pilot",
+      "summary": "Unplanned priority, from a meeting on 2026-11-10",
+      "reasons": [{ "label": "Named as a priority in a meeting, and nothing in the plan matches it", "signalIds": ["sig_3"] }],
+      "recipients": [{ "personId": "per_cara", "role": "MEETING_OWNER" }],
+      "openedAt": "2026-11-10T10:00:00Z",
+      "lastSignalAt": "2026-11-10T09:00:00Z"
+    }
+  ]
+}

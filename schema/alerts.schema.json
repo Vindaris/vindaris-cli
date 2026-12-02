@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Vindaris/work-graph-schema/main/schema/alerts.schema.json",
+  "title": "Vindaris Work Graph: alerts",
+  "description": "An alert tells named people that an object in the graph needs attention, and it carries the reasons with the signals behind them.",
+  "type": "object",
+  "required": ["id", "type", "subject", "status", "title", "openedAt", "recipients"],
+  "properties": {
+    "id": { "type": "string" },
+    "type": { "$ref": "#/$defs/AlertType" },
+    "subject": {
+      "type": "object",
+      "description": "The object the alert is about.",
+      "required": ["type", "id"],
+      "properties": {
+        "type": { "$ref": "nodes.schema.json#/$defs/ObjectType" },
+        "id": { "type": "string" }
+      }
+    },
+    "status": { "$ref": "#/$defs/AlertStatus" },
+    "title": { "type": "string" },
+    "summary": { "type": "string", "examples": ["12 points behind pace", "Blocked since 2026-11-03"] },
+    "reasons": {
+      "type": "array",
+      "description": "Why the alert is open, in plain language, each with the signals that support it.",
+      "items": {
+        "type": "object",
+        "required": ["label"],
+        "properties": {
+          "label": { "type": "string", "examples": ["Named as a priority in a meeting, and nothing in the plan matches it"] },
+          "signalIds": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "path": {
+      "type": "array",
+      "description": "The chain from the subject up to the strategy it serves.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": { "$ref": "nodes.schema.json#/$defs/ObjectType" },
+          "id": { "type": "string" },
+          "title": { "type": "string" }
+        }
+      }
+    },
+    "recipients": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["personId", "role"],
+        "properties": {
+          "personId": { "type": "string" },
+          "role": { "$ref": "#/$defs/RecipientRole" }
+        }
+      }
+    },
+    "openedAt": { "type": "string", "format": "date-time" },
+    "lastSignalAt": { "type": ["string", "null"], "format": "date-time" },
+    "closedAt": { "type": ["string", "null"], "format": "date-time" }
+  },
+  "$defs": {
+    "AlertStatus": {
+      "oneOf": [
+        { "const": "OPEN", "description": "The condition holds." },
+        { "const": "RESOLVED", "description": "The condition no longer holds." },
+        { "const": "NO_LONGER_APPLIES", "description": "The subject left the plan or was completed." },
+        { "const": "DISMISSED", "description": "A person dismissed the alert. A new signal reopens it." },
+        { "const": "SETTINGS_CHANGED", "description": "The organization changed a setting and the alert closed as a result." }
+      ]
+    },
+    "RecipientRole": {
+      "oneOf": [
+        { "const": "OWNER", "description": "Owner of the subject." },
+        { "const": "ASSIGNEE", "description": "Person the task is assigned to." },
+        { "const": "PARENT_OWNER", "description": "Owner of the project or goal above the subject." },
+        { "const": "PERSON", "description": "The person the alert is about." },
+        { "const": "MANAGER", "description": "Manager of the person the alert is about." },
+        { "const": "MEETING_OWNER", "description": "Owner of the meeting the alert came from." }
+      ]
+    },
+    "AlertType": {
+      "oneOf": [
+        { "const": "KPI_BEHIND_PACE", "description": "A KPI is below the pace it needs to reach its target by its due date." },
+        { "const": "ITEM_AT_RISK", "description": "A goal, project or strategy is behind or at risk, by its own pace or by the work connected to it." },
+        { "const": "WORK_BLOCKED", "description": "A task or project is blocked, by its status or by a statement in a meeting or thread." },
+        { "const": "FORGOTTEN_WORK", "description": "An open task has had no activity for a while." },
+        { "const": "SLOWING_DOWN", "description": "A project or goal had clearly fewer completions and updates lately than before." },
+        { "const": "FOCUS_DRIFT", "description": "A person's recent work activity moved away from their assigned work or from what the rest of their team is working on. Goes to the person and their manager." },
+        { "const": "UNPLANNED_PRIORITY", "description": "Work outside the plan draws activity from several people, or a meeting names a priority that matches nothing in the plan." },
+        { "const": "SPINE_GAP", "description": "An item is missing a link up to an outcome or down to tasks." },
+        { "const": "DATE_PUSHED", "description": "The due date of a goal, KPI or project was moved later several times." },
+        { "const": "TARGET_LOWERED", "description": "The target of a KPI was made easier to reach while the KPI was behind the pace its earlier target needed." },
+        { "const": "OWNER_CHURN", "description": "A goal, KPI or project changed owner several times." },
+        { "const": "WEIGHT_CUT", "description": "The weight of a link was reduced while the linked item was behind, at risk or blocked." }
+      ]
+    }
+  }
+}

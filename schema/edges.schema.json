@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Vindaris/work-graph-schema/main/schema/edges.schema.json",
+  "title": "Vindaris Work Graph: link types",
+  "description": "The links (edges) of the Vindaris Work Graph. Every link has a direction: it starts at the source object and points at the target object.",
+  "type": "object",
+  "required": ["type", "source", "target"],
+  "properties": {
+    "type": { "$ref": "#/$defs/LinkType" },
+    "source": { "$ref": "#/$defs/ObjectRef" },
+    "target": { "$ref": "#/$defs/ObjectRef" },
+    "weight": {
+      "type": "number",
+      "default": 1,
+      "description": "Share of the source in the target's progress roll-up. Applies to CONTRIBUTES_TO and ALIGNED_TO."
+    },
+    "origin": {
+      "enum": ["HUMAN", "AUTO"],
+      "description": "HUMAN: a person drew the link, and automation never changes it. AUTO: the Work Graph added the link from work activity, and a person can undo it."
+    },
+    "confidence": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1,
+      "description": "For AUTO links: how sure Vindaris was when it added the link. Null for HUMAN links."
+    },
+    "createdAt": { "type": "string", "format": "date-time" }
+  },
+  "$defs": {
+    "ObjectRef": {
+      "type": "object",
+      "required": ["type", "id"],
+      "properties": {
+        "type": { "$ref": "nodes.schema.json#/$defs/ObjectType" },
+        "id": { "type": "string" }
+      }
+    },
+    "LinkType": {
+      "oneOf": [
+        {
+          "const": "CONTRIBUTES_TO",
+          "description": "The source moves the target forward and counts in its progress. Runs upward through the plan: Task to Project, Project to Goal or KPI, KPI to Goal, Goal to Goal, Goal to Strategy."
+        },
+        {
+          "const": "ALIGNED_TO",
+          "description": "The source supports the target without being its child in the plan, for example a Task aligned to a KPI."
+        },
+        {
+          "const": "BLOCKED_BY",
+          "description": "Project to Project. The source cannot finish until the target does."
+        },
+        {
+          "const": "MEMBER_OF",
+          "description": "Person to Team."
+        },
+        {
+          "const": "LEADS",
+          "description": "Person to Team."
+        },
+        {
+          "const": "REPORTS_TO",
+          "description": "Person to Person. The source reports to the target."
+        }
+      ]
+    }
+  }
+}

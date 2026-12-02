@@ -1,0 +1,15 @@
+{
+  "name": "vindaris",
+  "version": "0.1.0",
+  "description": "Strategy check for AI agents. Your agent links the work in your tools to your goals, and vindaris flags execution risk. Runs locally, no account.",
+  "type": "module",
+  "bin": { "vindaris": "bin/vindaris.js" },
+  "files": ["bin", "src", "schema", "examples", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test" },
+  "keywords": ["strategy", "okr", "goals", "kpi", "execution", "work-graph", "ai-agent", "claude", "mcp", "jira"],
+  "homepage": "https://vindaris.com/ai-agents",
+  "repository": { "type": "git", "url": "git+https://github.com/Vindaris/vindaris-cli.git" },
+  "license": "MIT",
+  "author": "Vindaris"
+}

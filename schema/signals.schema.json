@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Vindaris/work-graph-schema/main/schema/signals.schema.json",
+  "title": "Vindaris Work Graph: signals",
+  "description": "A signal is one piece of work activity that Vindaris observed in a connected tool and attached to objects in the graph. Signals are append-only: Vindaris derives every observed state and every alert from them.",
+  "type": "object",
+  "required": ["id", "kind", "source", "occurredAt", "links"],
+  "properties": {
+    "id": { "type": "string" },
+    "kind": { "$ref": "#/$defs/SignalKind" },
+    "source": {
+      "type": "string",
+      "description": "The tool the activity came from.",
+      "examples": ["JIRA", "ASANA", "SLACK", "GMAIL", "OUTLOOK", "SHAREPOINT", "ONEDRIVE", "GOOGLE_DRIVE", "NOTION", "SALESFORCE", "MEETING_TRANSCRIPT"]
+    },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "actorId": { "type": ["string", "null"], "description": "id of the Person who acted, when known." },
+    "hardness": {
+      "enum": ["HARD", "SOFT"],
+      "description": "HARD: a change recorded in a connected tool, such as a status change or a new KPI value. SOFT: something a person said in a meeting, a thread or an email."
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "How sure Vindaris is that the signal belongs to the linked objects. An explicit link in the source tool scores higher than a match on wording. Confidence falls as a signal ages."
+    },
+    "links": {
+      "type": "array",
+      "description": "The objects the signal is about.",
+      "items": {
+        "type": "object",
+        "required": ["type", "id"],
+        "properties": {
+          "type": { "$ref": "nodes.schema.json#/$defs/ObjectType" },
+          "id": { "type": "string" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "SignalKind": {
+      "oneOf": [
+        { "const": "TASK_CREATED", "description": "A task appeared in a connected tool." },
+        { "const": "TASK_STATUS_CHANGED", "description": "A task moved to another status." },
+        { "const": "TASK_ASSIGNEE_CHANGED", "description": "A task went to another person." },
+        { "const": "TASK_DUE_CHANGED", "description": "A task's due date moved." },
+        { "const": "TASK_TITLE_CHANGED", "description": "A task was renamed." },
+        { "const": "TASK_COMPLETED", "description": "A task was completed." },
+        { "const": "KPI_VALUE_UPDATED", "description": "A KPI got a new value." },
+        { "const": "CHECKIN_POSTED", "description": "A person posted a check-in on a plan item." },
+        { "const": "ALIGNMENT_ADDED", "description": "A link between two objects was added." },
+        { "const": "ALIGNMENT_REMOVED", "description": "A link between two objects was removed." },
+        { "const": "ALIGNMENT_CHANGED", "description": "A link got a new weight or type." },
+        { "const": "PLAN_FIELD_CHANGED", "description": "A person changed the plan itself: a date, a target, an owner or a title." },
+        { "const": "STATEMENT_PROGRESS", "description": "Someone mentioned progress on an item in a meeting, a thread or an email." },
+        { "const": "STATEMENT_BLOCKED", "description": "Someone said an item is blocked." },
+        { "const": "STATEMENT_UNBLOCKED", "description": "Someone said an item is no longer blocked." },
+        { "const": "STATEMENT_COMPLETED", "description": "Someone said an item is done." },
+        { "const": "STATEMENT_DUE_CHANGE", "description": "Someone mentioned a new date for an item." },
+        { "const": "STATEMENT_KPI_VALUE", "description": "Someone mentioned a KPI value." },
+        { "const": "MENTION", "description": "An item was mentioned without a statement about its state." },
+        { "const": "UNPLANNED_PRIORITY_RAISED", "description": "A meeting named a priority that matches nothing in the plan." },
+        { "const": "DOCUMENT_UPDATED", "description": "A document bound to an item changed." }
+      ]
+    }
+  }
+}

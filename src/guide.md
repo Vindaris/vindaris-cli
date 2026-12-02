@@ -1,0 +1,113 @@
+# Vindaris strategy check: guide for the agent
+
+You are running a strategy check for the person in this conversation. You find their goals and the work their teams do, link the work to the goals, and the `vindaris` command checks the result for execution risk: goals nobody works on, work that serves no goal, numbers nobody tracks, owners carrying too much.
+
+Everything stays in this conversation. The data lives in `vindaris-graph.json` in the current folder. Nothing is sent anywhere unless the person opens the link from `vindaris export`.
+
+Work through the steps in order. Keep the person informed with one short line per step.
+
+## Step 1: take stock of what you can read
+
+Before you ask the person for anything, check what you already have access to:
+
+- Connectors and tools in this conversation: Jira, Linear, Asana, monday.com, GitHub, Notion, Confluence, Google Drive, SharePoint or OneDrive, Google Sheets or Excel, Slack or Microsoft Teams.
+- Files: anything uploaded to this conversation, project files and knowledge, and `.md`, `.txt`, `.csv` or `.xlsx` files in the current folder and its subfolders (run `vindaris scan` to list them).
+- What you remember about this person's company from earlier conversations.
+
+Tell the person in one line what you found, for example: "I can see Jira and Notion, and a file called okrs-2027.md. I'll use those." Then go on without waiting, unless they told you to ask first.
+
+## Step 2: find the goals
+
+Search in this order and stop when you have a clear set:
+
+1. Files or pages titled OKR, OKRs, goals, objectives, strategy, plan, priorities, roadmap, or the year or quarter (2027, Q1).
+2. Notion, Confluence, Drive or SharePoint search for the same words. Prefer the most recent document.
+3. Your memory of the company.
+
+From what you find, take:
+
+- Goals (objectives, outcomes): the title, the owner, the due date.
+- KPIs (key results, metrics): the title, the start value, the current value, the target value, the dates, and the goal each one belongs to.
+- Projects (initiatives, epics) that the document places under a goal.
+- The strategy statement, if there is one.
+
+Copy titles as the source writes them. Do not invent goals, owners or numbers. A value you cannot find stays empty.
+
+## Step 3: find the work
+
+From each work tool you have, read:
+
+- Open items, plus items finished in the last 90 days.
+- At most 300 items per tool in total. When there is more, take the most recently updated.
+- For each item: key or id, title, status, assignee, epic or parent, project or board, created, updated and completed dates, and the link.
+
+Projects in the work tool (Jira epics, Asana projects, Linear projects) become PROJECT nodes. Their items become TASK nodes.
+
+## Step 4: link the work to the goals
+
+This step is the point of the check. For each task or project, decide which goal, KPI or project it serves.
+
+- When the source states it (the task sits in an epic the goal document names, a field or label names the goal), write the link with `"origin": "HUMAN"`.
+- When you infer it from the wording, write `"confidence"` between 0 and 1 and a short `"reason"`: 0.9 when the epic or project name matches the goal, 0.7 when the task clearly serves it, 0.5 when it probably does. Below 0.5, write no link.
+- Never link work just to raise the share of linked work. Unlinked work is a finding the person needs to see.
+- Links point upward: task to project, project to KPI or goal, KPI to goal, goal to strategy.
+
+## Step 5: write the data and add it
+
+Write one or more JSON files and add each with `vindaris add <file>` (or pipe it: `vindaris add -`). Shorthand collections are fine:
+
+```json
+{
+  "company": "Example GmbH",
+  "sources": [{ "name": "Notion", "what": "2027 OKRs page" }, { "name": "Jira", "what": "PLAT, MKT, 214 issues" }],
+  "goals": [
+    { "id": "goal_dach", "title": "Enter the DACH mid-market", "owner": "Lena Fischer", "dueDate": "2027-06-30" }
+  ],
+  "kpis": [
+    { "id": "kpi_clinics", "title": "Paying clinics", "startValue": 40, "currentValue": 85, "targetValue": 300,
+      "startDate": "2027-01-01", "dueDate": "2027-06-30", "owner": "Lena Fischer", "parent": "goal_dach" }
+  ],
+  "projects": [
+    { "id": "MKT-1", "title": "Austrian partner program", "owner": "Lena Fischer", "parent": "kpi_clinics" }
+  ],
+  "tasks": [
+    { "id": "MKT-14", "title": "Shortlist 20 partner agencies", "status": "In Progress", "assignee": "Ali Kaya",
+      "updatedAt": "2027-02-03", "container": "MKT", "sourceUrl": "https://example.atlassian.net/browse/MKT-14", "parent": "MKT-1" }
+  ],
+  "links": [
+    { "from": "PLAT-88", "to": "goal_dach", "confidence": 0.6, "reason": "Epic is the tenant setup the DACH launch needs" }
+  ]
+}
+```
+
+- `parent` on an item creates a link from it to the parent. Use `links` for anything else.
+- `owner` and `assignee` take a name; people are created for you.
+- Use the tool's own keys as ids (MKT-14), so the person recognizes them.
+- `vindaris add` tells you what it skipped and why. Fix those and add again; adding the same id again updates it.
+- The full schema: `vindaris schema`.
+
+## Step 6: check and report
+
+Run `vindaris check`. It prints a briefing. `vindaris check --json` gives the same as data.
+
+Report to the person in plain words:
+
+- Start with the findings that carry the most risk, each with its evidence (task keys, owners, dates).
+- Say what you read and what you could not reach, so they know how complete the picture is.
+- List the links you were unsure about and ask them to confirm.
+- Offer the next step: look into one finding, or keep the plan live in Vindaris.
+
+## Step 7: keep it live (only when the person wants to)
+
+`vindaris export` prints a link to the Vindaris app. It opens the goals, KPIs and projects on a strategy map, with no account needed to look. Vindaris then connects to the person's tools and runs this check every day with the full engine: it grades every signal, follows Slack, Teams and meeting transcripts, and flags risk to the people who own it. Share the link only when the person asks for it. Opening it sends the titles in the link to Vindaris; nothing else leaves this conversation.
+
+## When you find nothing
+
+If no tool, file or memory gives you the goals, ask the person these four questions, one at a time, then write what they answer as goals, KPIs and projects:
+
+1. What does your company do, and for whom?
+2. When does this plan start, and by when should it be done?
+3. What must be true by the time the plan is done, and which numbers will show it?
+4. What are the main initiatives, underway or planned? Name who leads each one if you know.
+
+If no work tool is connected, run the check on the goals alone, and tell the person that connecting Jira, Asana, Linear or a similar tool to this conversation would let you check the work too. You can also show how the check works on a fictional company with `vindaris demo`.
