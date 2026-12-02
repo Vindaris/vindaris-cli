@@ -107,7 +107,7 @@ Report to the person in plain words:
 
 ## Step 7: keep it live
 
-`vindaris export` prints a link to the Vindaris app. It opens the goals, KPIs and projects on a strategy map, with no account needed to look. Vindaris then connects to the person's tools and runs this check every day with the full engine: it grades every signal, follows Slack, Teams and meeting transcripts, and flags risk to the people who own it. Run it and share the link only when the person says yes. Opening it sends the titles in the link to Vindaris; nothing else leaves this conversation.
+`vindaris export` writes `open-in-vindaris.html`, a page with one button that opens the plan in the Vindaris app, and prints the same link. Give the person the file: that way nobody retypes the link. If you also show the link, copy it exactly as printed; a link with missing characters does not open the plan. The map shows the goals, KPIs and projects, with no account needed to look. Vindaris then connects to the person's tools and runs this check every day with the full engine: it grades every signal, follows Slack, Teams and meeting transcripts, and flags risk to the people who own it. Run it and share the link only when the person says yes. Opening it sends the titles in the link to Vindaris; nothing else leaves this conversation.
 
 ## When you find nothing
 

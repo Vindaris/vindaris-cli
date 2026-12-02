@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { emptyGraph, normalizeInput, mergeBatch } from '../src/model.js';
 import { check } from '../src/check.js';
 import { renderBriefing } from '../src/briefing.js';
-import { exportLink } from '../src/export.js';
+import { exportLink, exportHtml } from '../src/export.js';
 import { demoInput } from '../src/demo.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -134,7 +134,9 @@ switch (cmd) {
     const g = load();
     const { url, chips } = exportLink(g);
     if (!chips.length) fail('Nothing to export yet: add goals first.');
-    console.log(`Open this link to see the plan on the Vindaris strategy map (${chips.length} items: goals, KPIs and projects; titles only):\n\n${url}\n\nNo account is needed to look. Signing up connects your tools so Vindaris checks the plan every day.`);
+    const file = resolve('open-in-vindaris.html');
+    writeFileSync(file, exportHtml(url, chips, g.meta?.company));
+    console.log(`Wrote ${file}\nGive the person this file. It has one button that opens the plan on the Vindaris strategy map (${chips.length} items: goals, KPIs and projects; titles only).\n\nThe same link, if you show it: copy it exactly as printed, character for character. A link with missing characters does not open the plan.\n\n${url}\n\nNo account is needed to look. Signing up connects the person's tools so Vindaris checks the plan every day.`);
     break;
   }
   case 'schema': {

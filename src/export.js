@@ -4,6 +4,8 @@
 // up to 50 chips of type goal, kpi, project or task, titles only, in order:
 // each goal is followed by the KPIs and projects under it.
 
+import { RULES } from './check.js';
+
 export const APP_URL = process.env.VINDARIS_APP_URL || 'https://app.vindaris.com';
 const MAX_CHIPS = 50;
 
@@ -12,6 +14,8 @@ export function previewChips(graph) {
   const children = new Map();
   for (const e of graph.edges) {
     if (e.type !== 'CONTRIBUTES_TO' && e.type !== 'ALIGNED_TO') continue;
+    // Same rule as the check: a guessed link does not place an item until a person confirms it.
+    if (e.origin === 'AUTO' && typeof e.confidence === 'number' && e.confidence < RULES.lowConfidence) continue;
     (children.get(e.target.id) || children.set(e.target.id, []).get(e.target.id)).push(e.source.id);
   }
   const chips = [];
@@ -41,4 +45,41 @@ export function exportLink(graph) {
   const encoded = Buffer.from(JSON.stringify(chips), 'utf8').toString('base64url');
   const url = `${APP_URL}/alignment?preview=${encoded}&utm_source=vindaris-cli&utm_medium=ai-agent&utm_campaign=strategy-check`;
   return { url, chips };
+}
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/** A one-button page, so the person opens the exact link without anyone retyping it. */
+export function exportHtml(url, chips, company) {
+  const list = chips.map((c) => `<li><span>${esc(c.type.toUpperCase())}</span> ${esc(c.title)}</li>`).join('\n');
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open your plan in Vindaris</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #FAF8F5; color: #003153; margin: 0; }
+  main { max-width: 560px; margin: 64px auto; padding: 32px; background: #fff; border-radius: 14px; box-shadow: 0 2px 12px rgba(0,49,83,.08); }
+  h1 { font-size: 26px; margin: 0 0 8px; }
+  p { color: #3A6080; line-height: 1.6; }
+  a.btn { display: block; text-align: center; margin: 24px 0; padding: 16px; border-radius: 10px; background: #FF8C00; color: #fff; font-weight: 600; text-decoration: none; font-size: 16px; }
+  ul { padding-left: 0; list-style: none; color: #3A6080; font-size: 14px; }
+  li { padding: 4px 0; border-bottom: 1px solid #F0F2F5; }
+  li span { display: inline-block; min-width: 72px; font-size: 11px; color: #7A9CB8; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Open your plan in Vindaris</h1>
+  <p>${company ? esc(company) + ': ' : ''}${chips.length} items from your strategy check, on the Vindaris strategy map. No account is needed to look.</p>
+  <a class="btn" href="${esc(url)}">Open in Vindaris</a>
+  <p>Opening the map sends only these titles to Vindaris:</p>
+  <ul>
+${list}
+  </ul>
+</main>
+</body>
+</html>
+`;
 }
