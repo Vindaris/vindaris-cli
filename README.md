@@ -21,7 +21,7 @@ npx vindaris scan [dir]       List local files that may hold goals or work
 npx vindaris add <file|->     Add goals, KPIs, projects, tasks and links from JSON
 npx vindaris status           What the graph holds so far
 npx vindaris check [--json]   Run the check and print the briefing
-npx vindaris export           Link that opens the plan in Vindaris
+npx vindaris export           Rewrite open-in-vindaris.html and print its link
 npx vindaris demo             Run the check on a fictional company
 ```
 
@@ -46,7 +46,7 @@ The graph follows the public [Vindaris Work Graph schema](https://github.com/Vin
 
 ## Keep it live
 
-`vindaris export` prints a link to the Vindaris strategy map with the goals, KPIs and projects (titles only). Nothing leaves the workspace unless you open it.
+`vindaris check` also writes `open-in-vindaris.html`, a page with one button that opens the plan on the Vindaris strategy map (goals, KPIs and projects, titles only). Writing it sends nothing; the titles leave the workspace only when you click the button.
 
 ## Development
 

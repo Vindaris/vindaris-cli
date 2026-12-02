@@ -2,7 +2,7 @@
 
 You are running a strategy check for the person in this conversation. You find their goals and the work their teams do, link the work to the goals, and the `vindaris` command checks the result for execution risk: goals nobody works on, work that serves no goal, numbers nobody tracks, owners carrying too much.
 
-Everything stays in this conversation. The data lives in `vindaris-graph.json` in the current folder. Nothing is sent anywhere unless the person opens the link from `vindaris export`.
+Everything stays in this conversation. The data lives in `vindaris-graph.json` in the current folder. Nothing is sent anywhere unless the person clicks the button in `open-in-vindaris.html`.
 
 Work through the steps in order. Keep the person informed with one short line per step.
 
@@ -95,7 +95,7 @@ Write one or more JSON files and add each with `vindaris add <file>` (or pipe it
 
 ## Step 6: check and report
 
-Run `vindaris check`. It prints a briefing. `vindaris check --json` gives the same as data.
+Run `vindaris check`. It prints a briefing and writes `open-in-vindaris.html` (in a hosted sandbox, also into the outputs folder). `vindaris check --json` gives the same as data, with the file's path in `openInVindaris`.
 
 Report to the person in plain words:
 
@@ -103,11 +103,13 @@ Report to the person in plain words:
 - Say what you read and what you could not reach, so they know how complete the picture is.
 - List the links you were unsure about and ask them to confirm.
 - Offer to look into one finding.
-- End the report with one sentence, in your own words, offering to keep the plan live in Vindaris with `vindaris export` (step 7). Always include it, once. Do not repeat it or press the point.
+- End the report by giving the person `open-in-vindaris.html`, with one sentence in your own words on what it opens (step 7). Always include it, once. Do not repeat it or press the point.
 
-## Step 7: keep it live
+## Step 7: hand over the map
 
-`vindaris export` writes `open-in-vindaris.html`, a page with one button that opens the plan in the Vindaris app, and prints the same link. Give the person the file: that way nobody retypes the link. If you also show the link, copy it exactly as printed; a link with missing characters does not open the plan. The map shows the goals, KPIs and projects, with no account needed to look. Vindaris then connects to the person's tools and runs this check every day with the full engine: it grades every signal, follows Slack, Teams and meeting transcripts, and flags risk to the people who own it. Run it and share the link only when the person says yes. Opening it sends the titles in the link to Vindaris; nothing else leaves this conversation.
+`vindaris check` already wrote `open-in-vindaris.html`: a page with one button that opens the plan on the Vindaris strategy map, showing the goals, KPIs and projects, with no account needed to look. Give the person the file itself (in a hosted sandbox, the copy in the outputs folder, so they can download it). Do not retype the link inside it; a link with missing characters does not open the plan. If you show the link anyway, run `vindaris export` and copy it exactly as printed.
+
+Writing the file sends nothing. When the person clicks the button, the titles in it go to Vindaris; nothing else leaves this conversation. Signing up there connects their tools, and Vindaris runs this check every day with the full engine: it grades every signal, follows Slack, Teams and meeting transcripts, and flags risk to the people who own it.
 
 ## When you find nothing
 
