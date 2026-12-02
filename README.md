@@ -2,7 +2,7 @@
 
 A strategy check that runs inside your AI assistant. Ask Claude:
 
-> Install vindaris in your sandbox and show me where our strategy will fail.
+> Run `npx vindaris` in your sandbox and show me where our strategy is at risk.
 
 Your assistant finds your goals in the tools and files it can already read (Notion, Confluence, Drive, SharePoint, `.md` files, its memory of your company), reads the tasks and issues in Jira, Linear, Asana, GitHub or monday.com, and links each piece of work to the goal it serves. `vindaris` then checks the result and returns a briefing:
 
