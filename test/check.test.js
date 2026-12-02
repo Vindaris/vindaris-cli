@@ -51,3 +51,16 @@ test('export link decodes the way the app does', () => {
   const json = decodeURIComponent(escape(atob(b64)));
   assert.deepEqual(JSON.parse(json), [{ type: 'goal', title: 'Wachstum in Österreich' }, { type: 'kpi', title: 'Kliniken' }]);
 });
+
+test('export places items by confirmed links only, and writes a one-button page', async () => {
+  const { exportHtml } = await import('../src/export.js');
+  const { g } = build({ goals: [{ id: 'g1', title: 'Revenue' }, { id: 'g2', title: 'Signups' }],
+    projects: [{ id: 'p1', title: 'Events' }],
+    links: [{ from: 'p1', to: 'g1', confidence: 0.5 }] });
+  const { url, chips } = exportLink(g);
+  assert.deepEqual(chips.map((c) => c.title), ['Revenue', 'Signups', 'Events']);
+  const html = exportHtml(url, chips, 'A & B <Co>');
+  assert.match(html, /Open in Vindaris/);
+  assert.ok(html.includes(url.replace(/&/g, '&amp;')));
+  assert.match(html, /A &amp; B &lt;Co&gt;/);
+});
