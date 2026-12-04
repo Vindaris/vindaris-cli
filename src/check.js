@@ -36,7 +36,7 @@ export function isCurrent(task, now) {
   return last == null || now - last <= RULES.recentDays * DAY;
 }
 
-function buildIndex(graph) {
+export function buildIndex(graph) {
   const byId = new Map(graph.nodes.map((n) => [n.id, n]));
   const up = new Map();   // id -> [parent ids] over CONTRIBUTES_TO / ALIGNED_TO
   const down = new Map(); // id -> [child ids]
@@ -51,7 +51,7 @@ function buildIndex(graph) {
   return { byId, up, down };
 }
 
-function reach(start, adj) {
+export function reach(start, adj) {
   const seen = new Set();
   const stack = [start];
   while (stack.length) {

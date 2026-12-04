@@ -1,0 +1,75 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { emptyGraph, normalizeInput, mergeBatch } from '../src/model.js';
+import { check } from '../src/check.js';
+import { demoInput } from '../src/demo.js';
+import { wrappedStats, wrappedCards, wrappedCaption, wrap } from '../src/wrapped.js';
+
+const BIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'vindaris.js');
+const build = (input) => { const g = emptyGraph(); mergeBatch(g, normalizeInput(input).batch); return g; };
+const statsOf = (input, asOf) => { const g = build(input); return wrappedStats(g, check(g, { asOf })); };
+
+test('demo makes four 1080x1350 cards and a Side-Quest Collector', () => {
+  const s = statsOf(demoInput());
+  assert.equal(s.type.id, 'side-quests');
+  const cards = wrappedCards(s, { demo: true });
+  assert.equal(cards.length, 4);
+  for (const c of cards) {
+    assert.match(c, /^<svg [^>]*width="1080" height="1350"/);
+    assert.match(c, /DEMO, FICTIONAL COMPANY/);
+  }
+});
+
+test('cards keep titles and the company off unless named', () => {
+  const s = statsOf(demoInput());
+  const plain = wrappedCards(s).join('');
+  assert.doesNotMatch(plain, /Northwind|Make the app work|Multi-tenant/);
+  const named = wrappedCards(s, { named: true }).join('');
+  assert.match(named, /Northwind/);
+  assert.match(named, /Make the app work/);
+  assert.doesNotMatch(wrappedCaption(s), /Northwind|Lena|Make the app/);
+});
+
+test('named cards escape titles', () => {
+  const s = statsOf({ company: 'A&B <Co>', goals: [{ id: 'g', title: 'Grow <fast> & "far"', owner: 'X' }],
+    tasks: [{ id: 'T-1', title: 't', status: 'In Progress', updatedAt: '2026-12-01', parent: 'g' }] }, '2026-12-02');
+  const svg = wrappedCards(s, { named: true }).join('');
+  assert.match(svg, /A&amp;B &lt;Co&gt;/);
+  assert.doesNotMatch(svg, /<fast>/);
+});
+
+test('linked, owned and measured work is a Sharpshooter', () => {
+  const s = statsOf({ goals: [{ id: 'g', title: 'G', owner: 'A' }],
+    kpis: [{ id: 'k', title: 'K', currentValue: 5, parent: 'g' }],
+    tasks: [1, 2, 3].map((i) => ({ id: `T-${i}`, title: `t${i}`, status: 'In Progress', updatedAt: '2026-12-01', parent: 'k' })) }, '2026-12-02');
+  assert.equal(s.coverage, 1);
+  assert.equal(s.topGoal.tasks, 3);
+  assert.equal(s.type.id, 'sharpshooter');
+});
+
+test('wrap keeps lines within the estimate', () => {
+  const lines = wrap('of linked work went to one goal and then some more words', 56, 920);
+  assert.ok(lines.length >= 2);
+  for (const l of lines) assert.ok(l.length <= Math.floor(920 / (56 * 0.52)));
+});
+
+test('wrapped CLI: no goals means guidance and no file; goals mean a page', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'vnd-'));
+  const env = { ...process.env, VINDARIS_GRAPH: join(dir, 'vindaris-graph.json') };
+  const go = (args) => execFileSync(process.execPath, [BIN, ...args], { cwd: dir, encoding: 'utf8', env });
+  assert.match(go(['wrapped']), /No goals in the graph yet/);
+  assert.equal(existsSync(join(dir, 'strategy-wrapped.html')), false);
+  writeFileSync(join(dir, 'plan.json'), JSON.stringify({ goals: [{ id: 'g1', title: 'Reach 300 clinics' }] }));
+  go(['add', join(dir, 'plan.json')]);
+  const out = go(['wrapped']);
+  assert.match(out, /Strategy type:/);
+  const html = readFileSync(join(dir, 'strategy-wrapped.html'), 'utf8');
+  assert.equal((html.match(/<svg /g) || []).length, 4);
+  assert.doesNotMatch(html, /Reach 300 clinics/);
+  assert.equal(JSON.parse(go(['wrapped', '--json'])).file, join(dir, 'strategy-wrapped.html'));
+});
