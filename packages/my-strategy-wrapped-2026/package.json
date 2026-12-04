@@ -1,0 +1,15 @@
+{
+  "name": "my-strategy-wrapped-2026",
+  "version": "0.2.0",
+  "description": "My Strategy Wrapped 2026: four LinkedIn cards on how your work lined up with your goals this year. Your AI agent reads your tools, Vindaris checks the plan. Runs locally, no account.",
+  "type": "module",
+  "bin": { "my-strategy-wrapped-2026": "bin/my-strategy-wrapped-2026.js" },
+  "files": ["bin", "README.md"],
+  "engines": { "node": ">=18" },
+  "dependencies": { "my-strategy-wrapped": "^0.2.0" },
+  "keywords": ["strategy", "wrapped", "linkedin", "okr", "goals", "claude", "ai-agent", "vindaris"],
+  "homepage": "https://vindaris.com/ai-agents",
+  "repository": { "type": "git", "url": "git+https://github.com/Vindaris/vindaris-cli.git", "directory": "packages/my-strategy-wrapped-2026" },
+  "license": "MIT",
+  "author": "Vindaris"
+}

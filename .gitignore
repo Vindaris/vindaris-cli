@@ -2,3 +2,4 @@ node_modules/
 *.tgz
 vindaris-graph.json
 open-in-vindaris.html
+strategy-wrapped.html

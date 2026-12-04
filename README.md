@@ -13,6 +13,21 @@ Your assistant finds your goals in the tools and files it can already read (Noti
 
 No account and no API key. The data stays in `vindaris-graph.json` in your assistant's workspace.
 
+## Strategy Wrapped
+
+Ask Claude:
+
+> Run `npx my-strategy-wrapped 2026`
+
+`my-strategy-wrapped` (and `my-strategy-wrapped-2026`, the same with the year built in) is a small entry package for `vindaris wrapped`: same check, different output: four cards for one LinkedIn post (1080 x 1350 PNG each), in the spirit of a year-in-review.
+
+1. How much work your assistant read, and against how many goals
+2. The share of current work that moved a goal forward
+3. Your goal of the year: the share of linked work it took
+4. Your strategy type, from The Sharpshooter to The Side-Quest Collector
+
+The cards show numbers only. Goal titles, board names and your company name appear only with `--named`. `npx vindaris wrapped --demo` shows the cards on a fictional company.
+
 ## Commands
 
 ```
@@ -22,6 +37,7 @@ npx vindaris add <file|->     Add goals, KPIs, projects, tasks and links from JS
 npx vindaris status           What the graph holds so far
 npx vindaris check [--json]   Run the check and print the briefing
 npx vindaris export           Rewrite open-in-vindaris.html and print its link
+npx vindaris wrapped          Four Strategy Wrapped cards for LinkedIn (--named, --demo)
 npx vindaris demo             Run the check on a fictional company
 ```
 

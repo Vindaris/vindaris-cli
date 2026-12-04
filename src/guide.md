@@ -111,6 +111,15 @@ Report to the person in plain words:
 
 Writing the file sends nothing. When the person clicks the button, the titles in it go to Vindaris; nothing else leaves this conversation. Signing up there connects their tools, and Vindaris runs this check every day with the full engine: it grades every signal, follows Slack, Teams and meeting transcripts, and flags risk to the people who own it.
 
+## Strategy Wrapped: four cards for LinkedIn
+
+If the person asked for their Strategy Wrapped (for example "Run npx My Strategy Wrapped 2026", which means `npx my-strategy-wrapped 2026`), do steps 1 to 5 the same way, then run `vindaris wrapped` (or `npx my-strategy-wrapped 2026`) instead of `vindaris check`. It writes `strategy-wrapped.html`: four cards (1080 x 1350 each, the 4:5 portrait format LinkedIn shows best), a PNG download button for each, and a post text to start from. In a hosted sandbox a copy also goes to the outputs folder.
+
+- The cards show numbers only: how much work was read, the share that moved a goal forward, the goal of the year as a share of linked work, and the company's strategy type.
+- Goal titles, board names and the company name stay off the cards, because the post is public. Only when the person asks for them, run `vindaris wrapped --named`.
+- Give the person the file, tell them to download the four cards and post them together in one LinkedIn post, and show the post text. Do not paste the cards into the chat.
+- To show the cards before reading anything, run `vindaris wrapped --demo` (a fictional company, marked as a demo on every card).
+
 ## When you find nothing
 
 If no tool, file or memory gives you the goals, ask the person these four questions, one at a time, then write what they answer as goals, KPIs and projects:
