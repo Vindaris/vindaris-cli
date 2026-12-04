@@ -274,7 +274,7 @@ export function wrappedCaption(s) {
 }
 
 /** The page: the four cards, a PNG download for each, and the caption. */
-export function wrappedHtml(cards, caption, { demo = false } = {}) {
+export function wrappedHtml(cards, caption, { demo = false, signup = null } = {}) {
   const figs = cards.map((svg, i) => `<figure>
 ${svg.replace('<svg ', `<svg id="card${i + 1}" `)}
 <button data-card="${i + 1}">Download card ${i + 1}</button>
@@ -295,6 +295,11 @@ ${svg.replace('<svg ', `<svg id="card${i + 1}" `)}
   figure svg { width: 100%; height: auto; display: block; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,.45); }
   button { margin-top: 12px; width: 100%; padding: 12px; border: 0; border-radius: 10px; background: #FF8C00; color: #1A1033; font-weight: 700; font-size: 15px; cursor: pointer; }
   button.ghost { background: transparent; color: #F4F1FA; border: 2px solid #F4F1FA; width: auto; padding: 10px 18px; }
+  .signup { margin-top: 48px; padding: 32px; border-radius: 16px; background: linear-gradient(135deg, #FF8C00, #E0245E); box-sizing: border-box; }
+  .signup h2 { margin: 0 0 8px; font-size: 30px; color: #fff; }
+  .signup p { color: #FFF3E6; }
+  .signup p.small { font-size: 13px; margin: 0; }
+  a.cta { display: inline-block; margin: 12px 0 16px; padding: 16px 28px; border-radius: 10px; background: #1A1033; color: #fff; font-weight: 700; font-size: 17px; text-decoration: none; }
   textarea { width: 100%; max-width: 720px; min-height: 150px; border-radius: 10px; border: 1px solid #3A3354; background: #1A1430; color: #F4F1FA; padding: 14px; font: 15px/1.5 ${FONT}; box-sizing: border-box; }
 </style>
 </head>
@@ -313,6 +318,12 @@ ${figs}
   <textarea id="caption">${esc(caption)}</textarea><br>
   <button class="ghost" id="copy">Copy text</button>
 </section>
+${signup ? `<section class="signup">
+  <h2>Keep ${esc(signup.year)} on track</h2>
+  <p>Sign up and this plan becomes your ${esc(signup.year)} workspace in Vindaris, with these goals already in it. Connect your tools, and Vindaris checks the plan every day and tells the goal owners when work drifts. Free for one person.</p>
+  <a class="cta" href="${esc(signup.url)}">Sign up and start ${esc(signup.year)}</a>
+  <p class="small">Clicking sends the titles of your goals, KPIs and projects (${signup.count} items) to Vindaris. Nothing else leaves your workspace.</p>
+</section>` : ''}
 <script>
   function save(n) {
     return new Promise(function (done) {
