@@ -89,3 +89,30 @@ test('npx my-strategy-wrapped 2026: guide first, then cards with the year, other
   assert.match(go(ALIAS26, []), /# My Strategy Wrapped 2026[\s\S]*`npx my-strategy-wrapped-2026 --named`/);
   assert.match(go(ALIAS, ['status']), /1 goals/);
 });
+
+test('wrapped page asks for signup into next year; the demo does not', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'vnd-'));
+  const env = { ...process.env, VINDARIS_GRAPH: join(dir, 'vindaris-graph.json') };
+  const go = (args, input) => execFileSync(process.execPath, [BIN, ...args], { cwd: dir, encoding: 'utf8', env, input });
+  go(['add', '-'], JSON.stringify({ goals: [{ id: 'g1', title: 'Reach 300 clinics' }] }));
+  const out = go(['wrapped', '--year', '2026']);
+  assert.match(out, /keep this plan on track in 2027\?/);
+  const html = readFileSync(join(dir, 'strategy-wrapped.html'), 'utf8');
+  assert.match(html, /Sign up and start 2027/);
+  assert.match(html, /src=strategy-wrapped&amp;period=2027-01-01_2027-12-31&amp;signup=1&amp;utm_source=vindaris-cli&amp;utm_medium=ai-agent&amp;utm_campaign=strategy-wrapped/);
+  assert.equal(existsSync(join(dir, 'open-in-vindaris.html')), false);
+  assert.match(JSON.parse(go(['wrapped', '--json'])).signupUrl, /signup=1/);
+  const demo = mkdtempSync(join(tmpdir(), 'vnd-'));
+  const demoOut = execFileSync(process.execPath, [BIN, 'wrapped', '--demo'], { cwd: demo, encoding: 'utf8' });
+  assert.doesNotMatch(demoOut, /Sign up/);
+  assert.doesNotMatch(readFileSync(join(demo, 'strategy-wrapped.html'), 'utf8'), /signup=1|Sign up and start/);
+});
+
+test('the check link carries its own source and no signup flag', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'vnd-'));
+  const env = { ...process.env, VINDARIS_GRAPH: join(dir, 'vindaris-graph.json') };
+  execFileSync(process.execPath, [BIN, 'add', '-'], { cwd: dir, encoding: 'utf8', env, input: JSON.stringify({ goals: [{ id: 'g1', title: 'G' }] }) });
+  const out = execFileSync(process.execPath, [BIN, 'export'], { cwd: dir, encoding: 'utf8', env });
+  assert.match(out, /src=strategy-check&utm_source=vindaris-cli/);
+  assert.doesNotMatch(out, /signup=1/);
+});

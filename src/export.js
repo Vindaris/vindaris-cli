@@ -40,10 +40,19 @@ export function previewChips(graph) {
   return chips;
 }
 
-export function exportLink(graph) {
+/**
+ * `src` names the surface for the app's signup attribution (strategy-check or
+ * strategy-wrapped). `period` ({ start, end } ISO dates) becomes the plan's
+ * dates on signup. `signup` opens the signup card on arrival: use it only where
+ * the person already clicked a button that says "Sign up".
+ */
+export function exportLink(graph, { src = 'strategy-check', period, signup = false } = {}) {
   const chips = previewChips(graph);
   const encoded = Buffer.from(JSON.stringify(chips), 'utf8').toString('base64url');
-  const url = `${APP_URL}/alignment?preview=${encoded}&utm_source=vindaris-cli&utm_medium=ai-agent&utm_campaign=strategy-check`;
+  let url = `${APP_URL}/alignment?preview=${encoded}&src=${src}`;
+  if (period) url += `&period=${period.start}_${period.end}`;
+  if (signup) url += '&signup=1';
+  url += `&utm_source=vindaris-cli&utm_medium=ai-agent&utm_campaign=${src}`;
   return { url, chips };
 }
 
