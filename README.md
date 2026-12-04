@@ -17,9 +17,9 @@ No account and no API key. The data stays in `vindaris-graph.json` in your assis
 
 Ask Claude:
 
-> Run `npx vindaris wrapped` in your sandbox and make our Strategy Wrapped.
+> Run `npx my-strategy-wrapped 2026`
 
-Same check, different output: four cards for one LinkedIn post (1080 x 1350 PNG each), in the spirit of a year-in-review.
+`my-strategy-wrapped` (and `my-strategy-wrapped-2026`, the same with the year built in) is a small entry package for `vindaris wrapped`: same check, different output: four cards for one LinkedIn post (1080 x 1350 PNG each), in the spirit of a year-in-review.
 
 1. How much work your assistant read, and against how many goals
 2. The share of current work that moved a goal forward

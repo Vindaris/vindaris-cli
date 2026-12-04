@@ -46,7 +46,7 @@ export const TYPES = [
 ];
 
 /** The numbers the cards show, from the graph and its check result. */
-export function wrappedStats(graph, r) {
+export function wrappedStats(graph, r, { year } = {}) {
   const now = Date.parse(r.asOf);
   const { byId, down } = buildIndex(graph);
   const goals = graph.nodes.filter((n) => n.type === 'GOAL' && !n.ignored);
@@ -75,7 +75,7 @@ export function wrappedStats(graph, r) {
   for (const f of r.findings) risks[f.severity]++;
 
   const s = {
-    year: r.asOf.slice(0, 4),
+    year: /^\d{4}$/.test(String(year || '')) ? String(year) : r.asOf.slice(0, 4),
     asOf: r.asOf,
     company: r.company,
     sources: sourceNames(r.sources),
@@ -139,12 +139,12 @@ function frame(i, s, { from, to, angle = 135, shapes, body, ink = '#FFFFFF', dem
 <defs><linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs>
 <rect width="${W}" height="${H}" fill="url(#${id})"/>
 ${shapes}
-${text(`STRATEGY WRAPPED ${s.year}`, { y: 120, size: 32, weight: 800, fill: ink, spacing: 5 })}
+${text(`MY STRATEGY WRAPPED ${s.year}`, { y: 120, size: 32, weight: 800, fill: ink, spacing: 5 })}
 ${text(`${i}/4`, { x: W - 80, y: 120, size: 32, weight: 700, fill: ink, anchor: 'end', opacity: 0.7 })}
 ${demo ? text('DEMO, FICTIONAL COMPANY', { y: 170, size: 24, weight: 700, fill: ink, spacing: 3, opacity: 0.75 }) : ''}
 ${body}
 ${text('vindaris', { y: H - 80, size: 46, weight: 800, fill: ink, spacing: -1 })}
-${text('npx vindaris wrapped', { x: W - 80, y: H - 84, size: 28, weight: 600, fill: ink, anchor: 'end', opacity: 0.8, family: 'Menlo, Consolas, monospace' })}
+${text('npx my-strategy-wrapped', { x: W - 80, y: H - 84, size: 28, weight: 600, fill: ink, anchor: 'end', opacity: 0.8, family: 'Menlo, Consolas, monospace' })}
 </svg>`;
 }
 
@@ -264,12 +264,12 @@ export function wrappedCards(s, { named = false, demo = false } = {}) {
 
 /** A short post to go with the cards. The person edits it before posting. */
 export function wrappedCaption(s) {
-  const lines = [`Our Strategy Wrapped for ${s.year}.`, ''];
+  const lines = [`My Strategy Wrapped ${s.year}.`, ''];
   if (s.coverage != null) lines.push(`${pctNum(s.coverage)}% of our current work moved a goal forward, across ${plural(s.counts.currentTasks, 'task')} and ${plural(s.counts.goals, 'goal')}.`);
   else lines.push(`${plural(s.counts.goals, 'goal')} and ${plural(s.counts.kpis, 'KPI')} on the plan.`);
   lines.push(`Our strategy type: ${s.type.name}. ${s.type.text}`);
   lines.push('');
-  lines.push('Made in Claude with npx vindaris, a strategy check that reads the tools we already use. What would yours say?');
+  lines.push('Made in Claude with npx my-strategy-wrapped, a strategy check by Vindaris that reads the tools we already use. What would yours say?');
   return lines.join('\n');
 }
 

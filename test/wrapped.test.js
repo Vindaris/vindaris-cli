@@ -62,7 +62,7 @@ test('wrapped CLI: no goals means guidance and no file; goals mean a page', () =
   const dir = mkdtempSync(join(tmpdir(), 'vnd-'));
   const env = { ...process.env, VINDARIS_GRAPH: join(dir, 'vindaris-graph.json') };
   const go = (args) => execFileSync(process.execPath, [BIN, ...args], { cwd: dir, encoding: 'utf8', env });
-  assert.match(go(['wrapped']), /No goals in the graph yet/);
+  assert.match(go(['wrapped']), /Step 1: take stock[\s\S]*run `vindaris wrapped` again/);
   assert.equal(existsSync(join(dir, 'strategy-wrapped.html')), false);
   writeFileSync(join(dir, 'plan.json'), JSON.stringify({ goals: [{ id: 'g1', title: 'Reach 300 clinics' }] }));
   go(['add', join(dir, 'plan.json')]);
@@ -72,4 +72,20 @@ test('wrapped CLI: no goals means guidance and no file; goals mean a page', () =
   assert.equal((html.match(/<svg /g) || []).length, 4);
   assert.doesNotMatch(html, /Reach 300 clinics/);
   assert.equal(JSON.parse(go(['wrapped', '--json'])).file, join(dir, 'strategy-wrapped.html'));
+});
+
+test('npx my-strategy-wrapped 2026: guide first, then cards with the year, other commands pass through', () => {
+  const ALIAS = join(dirname(BIN), '..', 'packages', 'my-strategy-wrapped', 'bin', 'my-strategy-wrapped.js');
+  const ALIAS26 = join(dirname(BIN), '..', 'packages', 'my-strategy-wrapped-2026', 'bin', 'my-strategy-wrapped-2026.js');
+  const dir = mkdtempSync(join(tmpdir(), 'vnd-'));
+  const env = { ...process.env, VINDARIS_GRAPH: join(dir, 'vindaris-graph.json') };
+  const go = (bin, args, input) => execFileSync(process.execPath, [bin, ...args], { cwd: dir, encoding: 'utf8', env, input });
+  const first = go(ALIAS, ['2026']);
+  assert.match(first, /Step 1: take stock/);
+  assert.match(first, /npx my-strategy-wrapped add <file>.*run `npx my-strategy-wrapped 2026` again/);
+  go(ALIAS, ['add', '-'], JSON.stringify({ goals: [{ id: 'g1', title: 'Reach 300 clinics' }] }));
+  assert.match(go(ALIAS, ['2025']), /# My Strategy Wrapped 2025[\s\S]*`npx my-strategy-wrapped 2025 --named`/);
+  assert.match(readFileSync(join(dir, 'strategy-wrapped.html'), 'utf8'), /MY STRATEGY WRAPPED 2025/);
+  assert.match(go(ALIAS26, []), /# My Strategy Wrapped 2026[\s\S]*`npx my-strategy-wrapped-2026 --named`/);
+  assert.match(go(ALIAS, ['status']), /1 goals/);
 });

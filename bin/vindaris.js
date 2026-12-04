@@ -86,7 +86,7 @@ const HELP = `vindaris ${VERSION}: strategy check for AI agents
   vindaris status           What the graph holds so far.
   vindaris check [--json]   Run the check, print the briefing, write open-in-vindaris.html.
   vindaris export           Rewrite open-in-vindaris.html and print its link.
-  vindaris wrapped          Make four Strategy Wrapped cards for LinkedIn (--named adds titles, --demo uses the fictional company).
+  vindaris wrapped          Make four Strategy Wrapped cards for LinkedIn (--named adds titles, --demo uses the fictional company, --year sets the year on the cards).
   vindaris demo             Run the check on a fictional company.
   vindaris schema           Where the Work Graph schema files are.
   vindaris reset            Start over with an empty graph.
@@ -146,12 +146,18 @@ switch (cmd) {
     const demo = flag('demo');
     let g;
     if (demo) { g = emptyGraph(); mergeBatch(g, normalizeInput(demoInput()).batch); } else g = load();
+    const again = process.env.VINDARIS_WRAPPED_CMD || `vindaris wrapped${opt('year') ? ` --year ${opt('year')}` : ''}`;
     if (!g.nodes.some((n) => n.type === 'GOAL' && !n.ignored)) {
-      console.log('No goals in the graph yet, so there is nothing to wrap. Run `vindaris guide` and do steps 1 to 5 (find the goals and the work, link them, add them), then run `vindaris wrapped` again. To see the cards on a fictional company first: `vindaris wrapped --demo`.');
+      // First run: hand the agent the guide right away, so one sentence from the person is enough.
+      console.log(readFileSync(join(ROOT, 'src', 'guide.md'), 'utf8'));
+      if (isTemp(process.cwd()) && !process.env.VINDARIS_GRAPH) {
+        console.log(`Note: this is a temp folder (${process.cwd()}). cd to the person's project or documents folder before you go on (see "Before you start").`);
+      } else if (!existsSync(GRAPH)) save(emptyGraph());
+      console.log(`\n(For the agent: the person asked for their Strategy Wrapped. The graph has no goals yet. Do steps 1 to 5 above, adding the data with \`${process.env.VINDARIS_PROG || 'vindaris'} add <file>\` from this folder, then run \`${again}\` again to make the four cards. Skip step 6.)`);
       break;
     }
     const r = check(g, { asOf: opt('as-of') });
-    const s = wrappedStats(g, r);
+    const s = wrappedStats(g, r, { year: opt('year') });
     const named = flag('named');
     const caption = wrappedCaption(s);
     const file = join(demo ? process.cwd() : dirname(GRAPH), 'strategy-wrapped.html');
@@ -163,7 +169,7 @@ switch (cmd) {
     const page = demo ? null : writeOpenPage(g);
     if (flag('json')) { console.log(JSON.stringify({ ...s, type: { id: s.type.id, name: s.type.name, text: s.type.text }, file: shown, caption, openInVindaris: page?.file || null }, null, 2)); break; }
     const cov = s.coverage == null ? 'no work read' : `${Math.round(s.coverage * 100)}% of current work traces to a goal`;
-    console.log(`# Strategy Wrapped ${s.year}${demo ? ' (fictional demo)' : ''}
+    console.log(`# My Strategy Wrapped ${s.year}${demo ? ' (fictional demo)' : ''}
 
 Wrote ${shown}: four cards, 1080 x 1350 each, with a PNG download button per card and the post text.
 
@@ -178,7 +184,7 @@ Post text (the person edits it before posting):
 
 ${caption}
 
-(For the agent: give the person ${shown} and say they can download each card as PNG there and post all four in one LinkedIn post. ${named ? 'The cards show goal titles: remind the person that the post is public.' : 'If they want goal titles and the company name on the cards, ask them first, then run `vindaris wrapped --named`: the cards go public.'} Do not paste the SVG or HTML into the chat.${page ? ` End with one line offering ${page.file}, which opens the plan on the Vindaris strategy map.` : ''})`);
+(For the agent: give the person ${shown} and say they can download each card as PNG there and post all four in one LinkedIn post. ${named ? 'The cards show goal titles: remind the person that the post is public.' : `If they want goal titles and the company name on the cards, ask them first, then run \`${again} --named\`: the cards go public.`} Do not paste the SVG or HTML into the chat.${page ? ` End with one line offering ${page.file}, which opens the plan on the Vindaris strategy map.` : ''})`);
     break;
   }
   case 'demo': {
