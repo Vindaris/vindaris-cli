@@ -155,7 +155,7 @@ function cardVolume(s, o) {
   const hasTasks = c.currentTasks > 0;
   const big = String(hasTasks ? c.currentTasks : c.goals);
   const size = bigSize(big, 340);
-  const label = o.named && s.company ? `At ${s.company}, this year we read` : 'This year we read';
+  const label = o.named && s.company ? `At ${s.company}, this year we analyzed` : 'This year we analyzed';
   const lp = para(label, { y: 330, size: 50, weight: 600, maxLines: 2 });
   let body = lp.svg;
   const top = lp.bottom + 70;
@@ -167,7 +167,7 @@ function cardVolume(s, o) {
     : `with ${plural(c.kpis, 'KPI')} to show progress.`;
   const p = para(sub, { y: y + 90, size: 44, weight: 500, maxLines: 3, maxWidth: 760 });
   body += p.svg;
-  if (s.sources.length) body += para(`Read from ${joinAnd(s.sources.slice(0, 4))}`, { y: p.bottom + 110, size: 34, weight: 600, opacity: 0.85, maxLines: 2 }).svg;
+  if (s.sources.length) body += para(`Work activity from ${joinAnd(s.sources.slice(0, 4))}`, { y: p.bottom + 110, size: 34, weight: 600, opacity: 0.85, maxLines: 2 }).svg;
   const shapes = `<circle cx="${W + 60}" cy="700" r="230" fill="#003153" opacity="0.9"/>
 <circle cx="${W + 60}" cy="700" r="300" fill="none" stroke="#FFF3E0" stroke-width="22" opacity="0.45"/>
 <rect x="-120" y="190" width="300" height="300" rx="60" transform="rotate(18 30 340)" fill="#FFFFFF" opacity="0.12"/>`;
@@ -185,7 +185,7 @@ function cardCoverage(s, o) {
     body = text('Numbers on the plan', { y: 330, size: 50, weight: 600 });
     body += text(big, { y: 400 + size * 0.78, size, weight: 900, fill: '#FF8C00', spacing: -8 });
     body += para(s.counts.kpis === 1 ? 'KPI to show progress' : 'KPIs to show progress', { y: 400 + size * 0.78 + 90, size: 72, weight: 800, maxLines: 2 }).svg;
-    body += para('No work tool was read, so the work itself is still unchecked.', { y: 1000, size: 40, weight: 500, maxLines: 3, opacity: 0.85 }).svg;
+    body += para('No work tool was connected, so the work itself is still unchecked.', { y: 1000, size: 40, weight: 500, maxLines: 3, opacity: 0.85 }).svg;
   } else {
     const big = `${pctNum(s.coverage)}%`;
     const size = bigSize(big, 330);
@@ -269,7 +269,7 @@ export function wrappedCaption(s) {
   else lines.push(`${plural(s.counts.goals, 'goal')} and ${plural(s.counts.kpis, 'KPI')} on the plan.`);
   lines.push(`Our strategy type: ${s.type.name}. ${s.type.text}`);
   lines.push('');
-  lines.push('Made in Claude with npx my-strategy-wrapped, a strategy check by Vindaris that reads the tools we already use. What would yours say?');
+  lines.push('Made in Claude with npx my-strategy-wrapped, a strategy check by Vindaris that analyzes the work activity in the tools we already use. What would yours say?');
   return lines.join('\n');
 }
 

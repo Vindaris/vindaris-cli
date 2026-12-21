@@ -6,7 +6,7 @@ Your strategy year in four cards, made by your AI assistant. Ask Claude:
 
 Claude finds your goals in the tools and files it can already read, links the work in Jira, Linear, Asana, GitHub or monday.com to them, and [vindaris](https://www.npmjs.com/package/vindaris) checks the result. You get `strategy-wrapped.html`: four 1080 x 1350 cards for one LinkedIn post, a PNG download for each, and a post text to start from.
 
-1. How much work was read, and against how many goals
+1. How much work was analyzed, and against how many goals
 2. The share of current work that moved a goal forward
 3. Your goal of the year: the share of linked work it took
 4. Your strategy type
