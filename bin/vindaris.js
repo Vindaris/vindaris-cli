@@ -177,7 +177,7 @@ switch (cmd) {
 
 Wrote ${shown}: four cards, 1080 x 1350 each, with a PNG download button per card and the post text.
 
-1. ${s.counts.currentTasks ? `${s.counts.currentTasks} pieces of work` : `${s.counts.goals} goals`} read (${s.counts.goals} goals, ${s.counts.kpis} KPIs).
+1. ${s.counts.currentTasks ? `${s.counts.currentTasks} ${s.counts.currentTasks === 1 ? 'piece' : 'pieces'} of work` : `${s.counts.goals} ${s.counts.goals === 1 ? 'goal' : 'goals'}`} analyzed (${s.counts.goals} ${s.counts.goals === 1 ? 'goal' : 'goals'}, ${s.counts.kpis} ${s.counts.kpis === 1 ? 'KPI' : 'KPIs'}).
 2. ${cov}.
 3. Goal of the year: ${s.topGoal ? `${s.topGoal.tasks} tasks, ${s.topGoal.done} done` : 'none yet, no task traces to a goal'}.
 4. Strategy type: ${s.type.name}. ${s.type.text}
